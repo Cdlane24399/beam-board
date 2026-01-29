@@ -1,0 +1,11 @@
+node_modules
+.next
+.git
+.gitignore
+*.md
+!DOCKER.md
+.env
+.env.*
+!.env.example
+.vercel
+.husky

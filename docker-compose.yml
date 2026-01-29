@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  db:
+    image: mysql:8.0
+    container_name: beam-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: beamrootpass
+      MYSQL_DATABASE: beam
+      MYSQL_USER: beam
+      MYSQL_PASSWORD: beampass123
+    command: --default-authentication-plugin=mysql_native_password
+    volumes:
+      - beam_data:/var/lib/mysql
+    ports:
+      - "3307:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-pbeamrootpass"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: .
+    container_name: beam-app
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - DATABASE_URL=mysql://beam:beampass123@db:3306/beam
+      - NEXTAUTH_URL=http://localhost:3000
+      - NEXTAUTH_SECRET=change-this-secret-in-production-please
+      - AUTH_PROVIDER=credentials
+      - NODE_ENV=production
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  beam_data:
